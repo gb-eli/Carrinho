@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Totem - Pedido Rápido</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./visual.css">
+  
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <h1>Totem - Pedido Rápido</h1>
+        <p>Interface de autoatendimento (offline, direto no navegador)</p>
+      </div>
+      <div style="margin-left:auto;color:var(--muted);align-self:center">Usuário: Gabriel · Totem Demo</div>
+    </header>
+
+    <div class="main">
+      <div class="screen" id="app-screen">
+        <!-- Home Screen -->
+        <div id="screen-home">
+          <h2>Bem-vindo! Escolha uma opção</h2>
+          <div class="home-grid" style="margin-top:18px">
+            <div class="big-btn" onclick="startNewOrder()">
+              <h2>Novo Pedido</h2>
+              <p>Iniciar um pedido novo.</p>
+            </div>
+            <div class="big-btn" onclick="showConsult()">
+              <h2>Consultar Pedido</h2>
+              <p>Ver status / detalhes de um pedido existente.</p>
+            </div>
+            <div class="big-btn" onclick="showCancel()">
+              <h2>Cancelar Pedido</h2>
+              <p>Cancelar um pedido usando o código.</p>
+            </div>
+          </div>
+
+          <footer>Totem demo — rodando completamente no navegador. Não processa pagamentos reais.</footer>
+        </div>
+
+        <!-- Menu Screen -->
+        <div id="screen-menu" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2>Novo Pedido <span id="order-code" style="font-size:14px;color:var(--muted)"></span></h2>
+            <div class="control-row"><button class="btn secondary" onclick="backToHome()">Cancelar</button></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:12px">
+            <div style="flex:1">
+              <div class="menu-grid">
+                <div class="card">
+                  <h3>Lanches</h3>
+                  <div id="products-burgers"></div>
+                </div>
+                <div class="card">
+                  <h3>Bebidas</h3>
+                  <div id="products-drinks"></div>
+                </div>
+                <div class="card">
+                  <h3>Porções</h3>
+                  <div id="products-sides"></div>
+                </div>
+                <div class="card">
+                  <h3>Molhos</h3>
+                  <div id="products-sauces"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="width:360px">
+              <div class="summary">
+                <h3>Resumo do Pedido</h3>
+                <div class="small">Código do pedido: <span id="code-summary">-</span></div>
+                <div class="items" id="order-items"></div>
+                <div class="totals">
+                  <div style="display:flex;justify-content:space-between"><div>Subtotal</div><div id="subtotal">R$ 0,00</div></div>
+                  <div style="display:flex;justify-content:space-between"><div>Taxa de serviço</div><div id="fee">R$ 0,00</div></div>
+                  <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:8px"><div>Total</div><div id="total">R$ 0,00</div></div>
+                  <div style="margin-top:12px;display:flex;gap:8px">
+                    <button class="btn" onclick="goToPayment()">Confirmar pedido</button>
+                    <button class="btn secondary" onclick="saveDraft()">Salvar rascunho</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Payment Screen -->
+        <div id="screen-payment" style="display:none">
+          <h2>Pagamento</h2>
+          <div style="display:flex;gap:12px;margin-top:12px">
+            <div style="flex:1;background:var(--glass);padding:12px;border-radius:12px">
+              <h3>Resumo</h3>
+              <div class="small">Código: <span id="code-payment"></span></div>
+              <div id="payment-items" style="margin-top:8px"></div>
+              <div style="margin-top:8px">Total: <strong id="payment-total"></strong></div>
+            </div>
+            <div style="width:360px;background:var(--glass);padding:12px;border-radius:12px">
+              <h3>Escolha a forma</h3>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                <label><input type="radio" name="pay" value="pix" checked> Pix (simulado)</label>
+                <label><input type="radio" name="pay" value="card"> Cartão (simulado)</label>
+                <label><input type="radio" name="pay" value="cash"> Dinheiro (retirada)</label>
+                <div style="margin-top:12px"><button class="btn" onclick="completePayment()">Efetuar pagamento</button></div>
+                <div style="margin-top:8px"><button class="btn secondary" onclick="backToMenu()">Voltar</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Receipt Screen -->
+        <div id="screen-receipt" style="display:none">
+          <h2>Comprovante</h2>
+          <div id="receipt-area" style="background:var(--glass);padding:14px;border-radius:12px;margin-top:12px;max-width:720px">
+            <!-- Filled dynamically -->
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" onclick="downloadReceiptPDF()">Baixar PDF</button>
+            <button class="btn secondary" onclick="backToHomeFromReceipt()">Finalizar</button>
+          </div>
+        </div>
+
+        <!-- Consult / Cancel Screens -->
+        <div id="screen-consult" style="display:none">
+          <h2>Consultar Pedido</h2>
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <input id="consult-code" placeholder="Insira o código do pedido" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+            <button class="btn" onclick="consultOrder()">Consultar</button>
+            <button class="btn secondary" onclick="backToHome()">Voltar</button>
+          </div>
+          <div id="consult-result" style="margin-top:12px"></div>
+        </div>
+
+        <div id="screen-cancel" style="display:none">
+          <h2>Cancelar Pedido</h2>
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <input id="cancel-code" placeholder="Insira o código do pedido" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+            <button class="btn" onclick="cancelOrderByCode()">Cancelar</button>
+            <button class="btn secondary" onclick="backToHome()">Voltar</button>
+          </div>
+          <div id="cancel-result" style="margin-top:12px"></div>
+        </div>
+
+      </div>
+
+      <!-- Right Column show summary replicated for small screens if needed -->
+      <div></div>
+    </div>
+  </div>
+  <script src="./script.js"></script>
+ 
+</body>
+</html>
